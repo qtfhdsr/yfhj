@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no" />
+<title>CoffeePass — подписка на кофе в Перми</title>
+<style>
+  :root{ --bg:#070707; --fg:#fff; --muted:#cfcfcf; --ios-spring:cubic-bezier(.22,1.0,.36,1.0); font-family: Inter, "Segoe UI", Roboto, "Helvetica Neue", Arial, system-ui; }
+  html,body{height:100%;margin:0;background:radial-gradient(800px 420px at 10% 20%, rgba(255,255,255,0.02), transparent),linear-gradient(180deg,#070707 0%, #0b0b0b 100%);color:var(--fg);-webkit-font-smoothing:antialiased;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  .fx{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+  .bean{position:absolute;border-radius:12px/8px;filter:blur(.2px);opacity:.9;animation:floatBean linear infinite;will-change:transform,opacity}
+  @keyframes floatBean{0%{transform:translateY(120vh) rotate(0) scale(.6);opacity:0}8%{opacity:.6}50%{transform:translateY(20vh) rotate(180deg) scale(1);opacity:.9}100%{transform:translateY(-40vh) rotate(360deg) scale(.8);opacity:0}}
+  .app{position:relative;z-index:2;width:100%;height:100vh;max-width:460px;margin:0 auto;display:flex;flex-direction:column;align-items:center}
+  .watermark{position:fixed;right:-18px;bottom:12vh;transform:rotate(-28deg);font-size:20px;color:rgba(255,255,255,0.03);font-weight:800;pointer-events:none;z-index:0;letter-spacing:6px}
+  .splash{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:50;background:linear-gradient(180deg, rgba(8,8,8,1), rgba(5,5,5,1));transition:opacity .6s var(--ios-spring), transform .6s var(--ios-spring);pointer-events:auto}
+  .splash.hidden{opacity:0;transform:translateY(-12px) scale(.995);pointer-events:none}
+  .splash .logo{text-align:center; transform: translateY(8px) scale(.985); transition: transform .9s var(--ios-spring), opacity .5s var(--ios-spring); }
+  header{width:100%;padding:18px 18px 10px 18px;display:flex;align-items:center;justify-content:space-between;z-index:12}
+  .partners-btn{display:inline-flex;align-items:center;gap:10px;padding:10px 16px;border-radius:30px;background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));border:1px solid rgba(255,255,255,0.05);cursor:pointer;font-weight:700}
+  .partners-btn .dot{width:10px;height:10px;border-radius:50%;background:var(--fg)}
+  .history-btn{padding:8px 12px;border-radius:12px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:var(--muted);cursor:pointer;font-weight:700}
+  main{width:100%;height:calc(100vh - 130px);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:18px;padding:0 20px 30px 20px;position:relative;z-index:8}
+  .cta{width:100%;max-width:440px;border-radius:16px;padding:18px;background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));border:1px solid rgba(255,255,255,0.05);display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 10px 40px rgba(0,0,0,0.6)}
+  .info{display:flex;flex-direction:column;gap:6px}
+  .title{font-size:18px;font-weight:900}
+  .sub{color:var(--muted);font-size:13px}
+  .price{font-size:20px;font-weight:900}
+  .buy-btn{margin-left:12px;background:linear-gradient(90deg, rgba(255,255,255,0.12), rgba(255,255,255,0.06));padding:14px 18px;border-radius:14px;border:1px solid rgba(255,255,255,0.06);cursor:pointer;font-weight:900;display:flex;align-items:center;gap:10px}
+  .buy-btn.pulse{animation:pulseGlow 2200ms ease-in-out infinite}
+  @keyframes pulseGlow{0%{box-shadow:0 10px 30px rgba(255,255,255,0.02)}50%{box-shadow:0 20px 50px rgba(255,255,255,0.04);transform:translateY(-2px)}100%{box-shadow:0 10px 30px rgba(255,255,255,0.02)}}
+  .pitch{color:var(--muted);font-size:13px;text-align:center;max-width:460px}
+  .cup-area{display:flex;flex-direction:column;align-items:center;gap:16px}
+  .cup-svg{width:26vh;max-width:48vmin;filter:drop-shadow(0 20px 40px rgba(0,0,0,0.7)); transition: transform .6s var(--ios-spring) }
+  .cup-count{font-size:30px;font-weight:900}
+  .open-code{padding:12px 18px;border-radius:12px;border:1px solid rgba(255,255,255,0.05);background:linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));cursor:pointer}
+  .return-purchase{margin-top:6px;padding:8px 12px;border-radius:12px;border:1px solid rgba(255,255,255,0.05);background:transparent;cursor:pointer;font-weight:800}
+  .used{display:flex;flex-direction:column;align-items:center;color:var(--muted)}
+  .buy-again{margin-top:8px;padding:10px 14px;border-radius:12px;border:1px solid rgba(255,255,255,0.05);background:linear-gradient(90deg, rgba(255,255,255,0.06), rgba(255,255,255,0.03));cursor:pointer;font-weight:900}
+  .partners-list{position:absolute;top:78px;left:10px;right:10px;z-index:11;pointer-events:none}
+  .partners-list .panel{max-height:0;overflow:hidden;transition:max-height .45s var(--ios-spring), padding .25s var(--ios-spring), transform .45s var(--ios-spring), opacity .35s var(--ios-spring);transform-origin:top center;border-radius:12px;background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border:1px solid rgba(255,255,255,0.04);backdrop-filter: blur(8px);padding:0 8px;opacity:0;transform: translateY(-8px) scale(.995)}
+  .partners-list.open .panel{max-height:260px;pointer-events:auto;padding:8px;opacity:1;transform:none}
+  .partner-item{padding:12px 14px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;user-select:none;transition:background .18s var(--ios-spring), transform .18s var(--ios-spring)}
+  .partner-item:active{transform:translateY(2px) scale(.998)} .partner-item:hover{background: rgba(255,255,255,0.02)} .partner-item small{color:var(--muted);font-size:12px}
+
+  .overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.55);z-index:60}
+  .overlay.show{display:flex}
+  .popup{width:92%;max-width:520px;border-radius:16px;padding:18px;background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));border:1px solid rgba(255,255,255,0.07);box-shadow:0 40px 90px rgba(0,0,0,0.8);backdrop-filter:blur(12px)}
+  .popup .close{position:absolute;right:12px;top:10px;cursor:pointer;opacity:.7}
+  .popup .actions{display:flex;gap:12px;justify-content:flex-end;margin-top:14px}
+  .btn{padding:10px 14px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:var(--fg);cursor:pointer;font-weight:800}
+  .btn.primary{background:linear-gradient(90deg, rgba(255,255,255,0.12), rgba(255,255,255,0.06))}
+  .purchase-range{display:flex;align-items:center;gap:12px;margin-top:12px}
+  .range-value{min-width:56px;text-align:center;font-weight:900}
+  .small-muted{color:var(--muted);font-size:13px}
+  @media (max-width:380px){ .splash h1{font-size:34px} .cta{padding:14px} .buy-btn{padding:12px 14px} .cup-svg{width:36vw} }
+</style>
+</head>
+<body>
+<div class="fx" id="fx" aria-hidden="true"></div>
+
+<div class="app" id="app">
+  <div class="splash" id="splash" role="dialog" aria-hidden="false">
+    <div class="logo" id="splashLogo">
+      <h1>CoffeePass</h1>
+      <p class="small-muted">Подписка на кофе в Перми — 12 чашек, 2 000 ₽</p>
+    </div>
+  </div>
+
+  <header>
+    <div style="display:flex;gap:12px;align-items:center">
+      <div class="partners-btn" id="partnersBtn" role="button" aria-pressed="false"><div class="dot" aria-hidden="true"></div><div style="font-size:14px">Наши партнёры</div></div>
+      <button class="history-btn" id="historyBtn">История</button>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px"><div style="font-weight:700;color:var(--muted)">Пермь</div></div>
+  </header>
+
+  <div class="partners-list" id="partnersList" aria-hidden="true">
+    <div class="panel">
+      <div class="partner-item" data-name="Кофейня на Набережной"><div><div style="font-weight:700">Кофейня на Набережной</div><small class="small-muted">Уют у Камской набережной</small></div><div style="font-size:12px;color:var(--muted)">адрес</div></div>
+      <div class="partner-item" data-name="Teatral Coffee"><div><div style="font-weight:700">Teatral Coffee</div><small class="small-muted">Рядом с театром</small></div><div style="font-size:12px;color:var(--muted)">адрес</div></div>
+      <div class="partner-item" data-name="Горка Кофе"><div><div style="font-weight:700">Горка Кофе</div><small class="small-muted">Терраса у памятника</small></div><div style="font-size:12px;color:var(--muted)">адрес</div></div>
+      <div class="partner-item" data-name="Кофе и Пермь"><div><div style="font-weight:700">Кофе и Пермь</div><small class="small-muted">Классика в центре</small></div><div style="font-size:12px;color:var(--muted)">адрес</div></div>
+    </div>
+  </div>
+
+  <main id="main">
+    <div id="prePurchaseArea" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:12px;">
+      <div class="cta" id="cta">
+        <div class="info">
+          <div class="title">CoffeePass — 12 кофе в месяц</div>
+          <div class="sub">Пермь · Выгодно и просто</div>
+          <div class="pitch" style="margin-top:8px;font-weight:700">2 000 ₽ = 12 чашек → ~167 ₽/кофе. Бери выгодно.</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px;">
+          <div class="price">2 000 ₽</div>
+          <div class="buy-btn pulse" id="buyBtn" role="button" tabindex="0">
+            <div style="display:flex;flex-direction:column;text-align:right">
+              <div class="label">Взять CoffeePass</div>
+              <div style="font-size:11px;color:var(--muted);font-weight:700;margin-top:4px">12 чашек · месяц</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="max-width:460px;text-align:center;color:var(--muted);font-size:13px;">Подписка стартует сразу после оплаты. Коды одноразовые, показывай кассиру.</div>
+    </div>
+
+    <div id="postPurchaseArea" style="display:none;width:100%;align-items:center;justify-content:center;">
+      <div class="cup-area" id="cupArea" aria-live="polite">
+        <svg class="cup-svg" id="cupSvg" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs><linearGradient id="gA" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity="0.96"/></linearGradient><filter id="fShadow"><feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#000" flood-opacity="0.55"/></filter></defs>
+          <g filter="url(#fShadow)" transform="translate(6,6)"><ellipse cx="54" cy="86" rx="36" ry="6" fill="rgba(255,255,255,0.04)"/><path d="M20 36 C18 26 28 18 44 18 L68 18 C84 18 94 26 92 36 L92 50 C92 66 70 74 54 74 C38 74 20 66 20 50 Z" fill="url(#gA)"/><path d="M32 42 C38 36 70 36 80 42 C78 46 66 50 54 50 C42 50 34 46 32 42 Z" fill="#0b0b0b"/><path d="M88 42 C98 44 98 64 88 64" stroke="#fff" stroke-width="3.6" stroke-linecap="round" fill="none"/></g>
+        </svg>
+        <div class="cup-count" id="cupCount">12 чашек</div>
+        <div style="display:flex;gap:8px;align-items:center;flex-direction:column;">
+          <div class="open-code" id="openCodeBtn" role="button" tabindex="0">Открыть код</div>
+          <button class="return-purchase" id="returnPurchaseBtn" aria-label="Вернуться к покупке" style="display:none">Вернуться к покупке</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="usedArea" style="display:none;width:100%;align-items:center;justify-content:center;">
+      <div class="used">
+        <svg viewBox="0 0 200 200" width="160" aria-hidden="true"><path d="M40 40 q30 -30 60 -30 q30 0 60 30 q0 50 -60 60 q-50 -5 -60 -60 z" fill="#999"/><circle cx="85" cy="85" r="4" fill="#666"/><circle cx="115" cy="85" r="4" fill="#666"/></svg>
+        <div style="font-weight:900;font-size:18px;color:var(--muted)">Все попытки использованы</div>
+        <div style="max-width:320px;color:var(--muted);text-align:center">Подписка активна — пополнится в новом месяце.</div>
+        <button class="buy-again" id="buyAgainBtn">Купить CoffeePass</button>
+      </div>
+    </div>
+  </main>
+
+  <div class="watermark">CoffeePass</div>
+</div>
+
+<!-- POPUP -->
+<div class="overlay" id="overlay" aria-hidden="true">
+  <div class="popup" id="popup" role="dialog" aria-modal="true" aria-labelledby="popupTitle" aria-describedby="popupDesc">
+    <div class="close" id="popupClose" aria-label="Закрыть">✕</div>
+    <div id="popupContent"></div>
+    <div class="actions" id="popupActions"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  const $ = s => document.querySelector(s);
+
+  // DOM nodes
+  const fx = $('#fx');
+  const splash = $('#splash');
+  const splashLogo = $('#splashLogo');
+  const partnersBtn = $('#partnersBtn');
+  const partnersList = $('#partnersList');
+  const partnersPanel = partnersList ? partnersList.querySelector('.panel') : null;
+  const historyBtn = $('#historyBtn');
+  const buyBtn = $('#buyBtn');
+  const prePurchaseArea = $('#prePurchaseArea');
+  const postPurchaseArea = $('#postPurchaseArea');
+  const usedArea = $('#usedArea');
+  const cupCountEl = $('#cupCount');
+  const openCodeBtn = $('#openCodeBtn');
+  const cupSvg = $('#cupSvg');
+  const returnPurchaseBtn = $('#returnPurchaseBtn');
+  const buyAgainBtn = $('#buyAgainBtn');
+
+  const overlay = $('#overlay');
+  const popup = $('#popup');
+  const popupContent = $('#popupContent');
+  const popupActions = $('#popupActions');
+  const popupClose = $('#popupClose');
+
+  // CONFIG
+  const MAX_CUPS = 12;
+  const SUBSCRIPTION_PRICE = 2000;
+  const STORAGE_KEY = 'coffeepass_state_v4';
+  const HISTORY_KEY = 'coffeepass_history_v4';
+
+  // helpers
+  function safe(fn){ try{ fn(); }catch(e){ console.error('SAFE ERROR', e); } }
+  function haptic(name){ safe(()=>{ if(window.Telegram && Telegram.WebApp && Telegram.WebApp.HapticFeedback){ if(name==='strong') Telegram.WebApp.HapticFeedback.impactOccurred("heavy"); else if(name==='confirm') Telegram.WebApp.HapticFeedback.notificationOccurred("success"); else Telegram.WebApp.HapticFeedback.selectionChanged(); } }); try{ if(navigator.vibrate){ if(name==='strong') navigator.vibrate([60,20,40]); else if(name==='confirm') navigator.vibrate([30,10,30]); else navigator.vibrate(18); } }catch(e){} }
+
+  // visual beans
+  function createBeans(){ for(let i=0;i<7;i++){ const b=document.createElement('div'); b.className='bean'; const left=Math.random()*100, dur=8000+Math.random()*9000; b.style.left=left+'vw'; b.style.width=(8+Math.random()*20)+'px'; b.style.height=(6+Math.random()*12)+'px'; b.style.background='rgba(255,255,255,'+(0.03+Math.random()*0.08)+')'; b.style.borderRadius=(6+Math.random()*8)+'px / 6px'; b.style.animationDuration=dur+'ms'; b.style.animationDelay=(-Math.random()*dur)+'ms'; fx.appendChild(b); } }
+
+  // State load/save
+  function loadState(){ try{ const r=localStorage.getItem(STORAGE_KEY); return r?JSON.parse(r):{purchased:false,remaining:0,month:null}; }catch(e){return {purchased:false,remaining:0,month:null}} }
+  function saveState(){ try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){} }
+  function loadHistory(){ try{ const r=localStorage.getItem(HISTORY_KEY); return r?JSON.parse(r):[]; }catch(e){return []} }
+  function saveHistory(){ try{ localStorage.setItem(HISTORY_KEY, JSON.stringify(history)); }catch(e){} }
+
+  let state = loadState();
+  let history = loadHistory();
+
+  // Splash animation flow
+  function showSplashThenHide(){
+    haptic('splash');
+    if(splash && splashLogo){
+      // ensure initial transform for nice motion
+      splash.classList.remove('hidden');
+      splash.setAttribute('aria-hidden','false');
+      splashLogo.style.transform = 'translateY(8px) scale(.985)';
+      // animate to neutral
+      setTimeout(()=>{ splashLogo.style.transform = 'translateY(0) scale(1)'; }, 20);
+      // hide after a little while
+      setTimeout(()=>{
+        splash.classList.add('hidden');
+        splash.setAttribute('aria-hidden','true');
+        setTimeout(()=> { try{ splash.style.display='none'; }catch(e){} }, 700);
+        renderByState();
+      }, 1200 + Math.random()*600);
+    } else {
+      renderByState();
+    }
+  }
+
+  // init UI
+  createBeans();
+  // ensure partners closed initially
+  safe(()=>{ if(partnersList){ partnersList.classList.remove('open'); partnersList.setAttribute('aria-hidden','true'); } });
+
+  showSplashThenHide();
+
+  // prevent gestures
+  function preventMove(e){ e.preventDefault(); }
+  window.addEventListener('touchmove', preventMove, { passive:false });
+  window.addEventListener('wheel', preventMove, { passive:false });
+
+  // Partners toggle
+  if(partnersBtn){
+    partnersBtn.addEventListener('click', ()=>{
+      haptic('tap');
+      safe(()=>{
+        const open = partnersList.classList.toggle('open');
+        partnersBtn.setAttribute('aria-pressed', open ? 'true' : 'false');
+        partnersList.setAttribute('aria-hidden', open ? 'false' : 'true');
+      });
+    });
+  }
+  if(partnersPanel){
+    partnersPanel.addEventListener('click', (e)=>{
+      const item = e.target.closest('.partner-item'); if(!item) return;
+      haptic('tap');
+      const name = item.dataset.name;
+      const addresses = {
+        "Кофейня на Набережной":"ул. Набережная, 12 — у Камской набережной",
+        "Teatral Coffee":"ул. Театральная, 5 — рядом с оперой",
+        "Горка Кофе":"пл. Ворота, 1 — терраса у памятника",
+        "Кофе и Пермь":"ул. Ленина, 44 — центр города"
+      };
+      showPopup(`<div id="popupTitle" style="font-weight:900;font-size:18px">${name}</div><div id="popupDesc" class="small-muted" style="margin-top:8px">${addresses[name] || 'адрес уточняется'}</div>`, [{text:'Ок', cls:'btn primary', cb: hidePopup}]);
+    });
+  }
+
+  // Buy button
+  if(buyBtn) buyBtn.addEventListener('click', ()=>{ haptic('strong'); openPurchaseDialog(); });
+
+  function openPurchaseDialog(){
+    const remaining = state.remaining || 0;
+    const hasSub = !!state.purchased;
+    const need = Math.max(0, MAX_CUPS - remaining);
+
+    if(hasSub && remaining > 0){
+      if(need === 0){
+        showPopup(`<div id="popupTitle" style="font-weight:900;font-size:18px">Пропуск заполнен</div><div id="popupDesc" class="small-muted" style="margin-top:8px">У вас уже ${remaining}/${MAX_CUPS} чашек — сначала используйте их.</div>`, [{text:'Ок', cls:'btn primary', cb: hidePopup}]);
+        return;
+      }
+      renderTopUpDialog(1, need, need, need, false);
+    } else {
+      renderTopUpDialog(1, MAX_CUPS, MAX_CUPS, MAX_CUPS, true);
+    }
+  }
+
+  function formatPrice(x){ return (Math.round(x)).toLocaleString('ru-RU') + ' ₽'; }
+
+  function renderTopUpDialog(minCount, maxCount, defaultCount, need, isNewSubscription){
+    const perCup = SUBSCRIPTION_PRICE / MAX_CUPS;
+    const initialPrice = Math.round(perCup * defaultCount);
+    const html = `<div id="popupTitle" style="font-weight:900;font-size:18px">${isNewSubscription ? 'Оформить пропуск' : 'Докупка чашек'}</div>
+      <div id="popupDesc" class="small-muted" style="margin-top:8px">${isNewSubscription ? 'Выберите количество чашек для покупки. Полная покупка активирует пропуск.' : 'Вам не хватает <strong>' + need + '</strong> чашек до заполнения пропуска.'}</div>
+      <div class="purchase-range">
+        <input id="cupRange" type="range" min="${minCount}" max="${maxCount}" value="${defaultCount}" />
+        <div class="range-value" id="rangeValue">${defaultCount}</div>
+      </div>
+      <div style="margin-top:12px;text-align:center">
+        <div class="small-muted">Цена за чашку: ${formatPrice(perCup)}</div>
+        <div style="margin-top:6px;font-weight:900" id="totalPrice">${formatPrice(initialPrice)}</div>
+      </div>
+      <div style="margin-top:10px;font-size:12px;color:var(--muted);text-align:center">Вы можете уменьшить количество чашек, если хотите оплатить частично.</div>`;
+
+    showPopup(html, [
+      { text:'Отмена', cls:'btn', cb: hidePopup },
+      { text:`Оплатить ${defaultCount} — ${formatPrice(initialPrice)}`, cls:'btn primary', cb: ()=>{ const cnt = Number(document.getElementById('cupRange').value||defaultCount); processTopUp(cnt); } }
+    ]);
+
+    setTimeout(()=>{
+      const range = document.getElementById('cupRange');
+      const valEl = document.getElementById('rangeValue');
+      const priceEl = document.getElementById('totalPrice');
+      if(!range) return;
+      range.addEventListener('input', ()=> {
+        const v = Number(range.value);
+        valEl.textContent = v;
+        const price = Math.round(perCup * v);
+        priceEl.textContent = formatPrice(price);
+        const payBtn = Array.from(popupActions.querySelectorAll('button')).find(b => b.classList.contains('primary'));
+        if(payBtn) payBtn.textContent = `Оплатить ${v} — ${formatPrice(price)}`;
+      });
+    }, 40);
+  }
+
+  function processTopUp(count){
+    haptic('strong');
+    if(state.purchased){
+      const before = state.remaining || 0;
+      const add = Math.min(count, MAX_CUPS - before);
+      state.remaining = before + add;
+      saveState();
+      hidePopup();
+      renderByState();
+      showPopup(`<div id="popupTitle" style="font-weight:900;font-size:18px">Спасибо</div><div id="popupDesc" class="small-muted" style="margin-top:8px">Добавлено ${add} чашек. Осталось ${state.remaining} чашек.</div>`, [{text:'Ок', cls:'btn primary', cb: hidePopup}]);
+      haptic('confirm');
+      return;
+    }
+    const now = new Date();
+    state.purchased = true;
+    state.month = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0');
+    state.remaining = Math.min(count, MAX_CUPS);
+    saveState();
+    hidePopup();
+    renderByState();
+    showPopup(`<div id="popupTitle" style="font-weight:900;font-size:18px">Оплачено</div><div id="popupDesc" class="small-muted" style="margin-top:8px">Вы активировали пропуск — ${state.remaining} чашек доступны в этом месяце.</div>`, [{text:'Ок', cls:'btn primary', cb: hidePopup}]);
+    haptic('confirm');
+  }
+
+  // simple textual code generator (no QR, no barcode)
+  function generateCode(){
+    const chars = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+    let out = '';
+    for(let i=0;i<6;i++) out += chars.charAt(Math.floor(Math.random()*chars.length));
+    return out;
+  }
+
+  // SHOW code popup (text only). No close button allowed (disableClose=true). Only "Использовать код"
+  function showCodeAndUse(){
+    const code = generateCode();
+    const html = `<div id="popupTitle" style="font-weight:900;font-size:18px">Код для кассы</div>
+      <div id="popupDesc" class="small-muted" style="margin-top:8px">Покажите этот код кассиру — код одноразовый.</div>
+      <div style="margin-top:12px;text-align:center">
+        <div style="font-size:36px;font-weight:900;letter-spacing:4px">${code}</div>
+      </div>
+      <div class="small-muted" style="margin-top:8px;text-align:center">Нажмите «Использовать код», когда кассир подтвердит списание.</div>`;
+    showPopup(html, [{ text:'Использовать код', cls:'btn primary', cb: ()=>{ recordAndUse(code); } }], { disableClose:true });
+    haptic('confirm');
+  }
+
+  function recordAndUse(code){
+    try{ history.unshift({ code: code, ts: Date.now() }); if(history.length>500) history.length=500; saveHistory(); }catch(e){}
+    useOneCup();
+  }
+
+  function useOneCup(){
+    if(!state.purchased || state.remaining<=0) return;
+    state.remaining = Math.max(0, state.remaining - 1);
+    saveState();
+    renderByState();
+    if(cupSvg){ cupSvg.classList.add('used-anim'); cupSvg.style.transform='translateY(-6px) scale(1.01)'; setTimeout(()=> cupSvg.style.transform='', 260); }
+    haptic('tap');
+    setTimeout(()=> {
+      hidePopup();
+      showPopup(`<div id="popupTitle" style="font-weight:800">Готово</div><div id="popupDesc" class="small-muted" style="margin-top:8px">Осталось ${state.remaining} чашек.</div>`, [{text:'Ок', cls:'btn primary', cb: hidePopup}]);
+    }, 220);
+  }
+
+  // open-code click
+  if(openCodeBtn){
+    openCodeBtn.addEventListener('click', ()=>{
+      haptic('confirm');
+      try{
+        if(!state.purchased || state.remaining<=0){
+          showPopup(`<div id="popupTitle" style="font-weight:900;font-size:16px">Коды недоступны</div><div id="popupDesc" class="small-muted" style="margin-top:8px">У вас нет доступных чашек — купите пропуск.</div>`, [{text:'Ок', cls:'btn primary', cb: hidePopup}]);
+          return;
+        }
+        showCodeAndUse();
+      }catch(err){ console.error(err); }
+    });
+  }
+
+  // render UI according to state
+  function renderByState(){
+    const now = new Date(); const curMonth = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0');
+    if(state.month && state.month !== curMonth){
+      state = { purchased:false, remaining:0, month:null };
+      saveState();
+    }
+    if(state.purchased && state.remaining>0){
+      if(prePurchaseArea) prePurchaseArea.style.display='none';
+      if(postPurchaseArea) postPurchaseArea.style.display='flex';
+      if(usedArea) usedArea.style.display='none';
+      if(cupCountEl) cupCountEl.textContent = `${state.remaining} чашек`;
+      if(returnPurchaseBtn) {
+        if(state.remaining < MAX_CUPS) returnPurchaseBtn.style.display = '';
+        else returnPurchaseBtn.style.display = 'none';
+      }
+    } else if(state.purchased && state.remaining===0){
+      if(prePurchaseArea) prePurchaseArea.style.display='none';
+      if(postPurchaseArea) postPurchaseArea.style.display='none';
+      if(usedArea) usedArea.style.display='flex';
+    } else {
+      if(prePurchaseArea) prePurchaseArea.style.display='flex';
+      if(postPurchaseArea) postPurchaseArea.style.display='none';
+      if(usedArea) usedArea.style.display='none';
+    }
+  }
+
+  // return to purchase - shows prePurchase area, does NOT auto open payment popup
+  if(returnPurchaseBtn){
+    returnPurchaseBtn.addEventListener('click', ()=>{
+      haptic('tap');
+      if(prePurchaseArea) prePurchaseArea.style.display='flex';
+      if(postPurchaseArea) postPurchaseArea.style.display='none';
+      if(usedArea) usedArea.style.display='none';
+      setTimeout(()=>{ if(buyBtn) buyBtn.focus(); }, 40);
+    });
+  }
+  if(buyAgainBtn){
+    buyAgainBtn.addEventListener('click', ()=>{
+      haptic('tap');
+      if(prePurchaseArea) prePurchaseArea.style.display='flex';
+      if(postPurchaseArea) postPurchaseArea.style.display='none';
+      if(usedArea) usedArea.style.display='none';
+      setTimeout(()=>{ if(buyBtn) buyBtn.focus(); }, 40);
+    });
+  }
+
+  // popup helpers & focus trap
+  popupClose && popupClose.addEventListener('click', ()=>{ haptic('tap'); hidePopup(); });
+  overlay && overlay.addEventListener('click', (e)=>{ if(e.target === overlay){ if(overlay.dataset.noclose === 'true'){ haptic('tap'); return; } haptic('tap'); hidePopup(); } });
+
+  function showPopup(html, actions=[], options={}){
+    try{
+      popupContent.innerHTML = html;
+      popupActions.innerHTML = '';
+      actions.forEach(a=>{
+        const btn = document.createElement('button'); btn.className = a.cls || 'btn'; btn.textContent = a.text;
+        btn.onclick = ()=>{ haptic('tap'); try{ (a.cb||(()=>{}))(); }catch(e){ console.error(e); } };
+        popupActions.appendChild(btn);
+      });
+      const disableClose = options.disableClose === true;
+      overlay.classList.add('show'); overlay.setAttribute('aria-hidden','false');
+      if(disableClose){ overlay.dataset.noclose='true'; popupClose.style.display='none'; trapFocus(popup); } else { overlay.dataset.noclose='false'; popupClose.style.display=''; }
+      popup.style.transform = 'translateY(10px) scale(.995)'; setTimeout(()=> popup.style.transform='none', 10);
+      const firstBtn = popupActions.querySelector('button'); if(firstBtn) firstBtn.focus();
+    }catch(e){ console.error(e); }
+  }
+  function hidePopup(){ try{ overlay.classList.remove('show'); overlay.setAttribute('aria-hidden','true'); overlay.dataset.noclose='false'; popupClose.style.display=''; releaseFocus(); }catch(e){ console.error(e); } }
+
+  let lastActiveBeforeTrap = null;
+  function trapFocus(container){
+    lastActiveBeforeTrap = document.activeElement;
+    const focusable = container.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+    if(!focusable.length) return;
+    const first = focusable[0], last = focusable[focusable.length - 1];
+    function keyListener(e){
+      if(e.key === 'Tab'){
+        if(e.shiftKey){ if(document.activeElement === first){ e.preventDefault(); last.focus(); } }
+        else { if(document.activeElement === last){ e.preventDefault(); first.focus(); } }
+      } else if(e.key === 'Escape'){ if(overlay.dataset.noclose !== 'true') hidePopup(); }
+    }
+    container.dataset._trap = 'true';
+    document.addEventListener('keydown', keyListener, true);
+    container._trapListener = keyListener;
+    if(first) first.focus();
+  }
+  function releaseFocus(){
+    try{
+      if(popup && popup._trapListener){ document.removeEventListener('keydown', popup._trapListener, true); delete popup._trapListener; if(lastActiveBeforeTrap) lastActiveBeforeTrap.focus(); lastActiveBeforeTrap = null; }
+    }catch(e){}
+  }
+
+  // history UI
+  if(historyBtn) historyBtn.addEventListener('click', ()=>{ haptic('tap'); openHistory(); });
+
+  function openHistory(){
+    const rows = history.map(h => `<tr><td style="width:120px">${(new Date(h.ts)).toLocaleString()}</td><td style="font-weight:900">${h.code}</td></tr>`).join('') || '<tr><td colspan="2" class="small-muted">История пуста</td></tr>';
+    const html = `<div id="popupTitle" style="font-weight:900;font-size:18px">История использованных кодов</div>
+      <div id="popupDesc" class="small-muted" style="margin-top:8px">Сохранённые записи использования кодов (локально).</div>
+      <table style="width:100%;margin-top:10px"><thead><tr><th style="text-align:left;color:var(--muted)">Время</th><th style="text-align:left;color:var(--muted)">Код</th></tr></thead><tbody>${rows}</tbody></table>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">
+        <button class="btn" id="exportCsvBtn">Экспорт CSV</button>
+        <button class="btn" id="clearHistoryBtn">Очистить</button>
+        <button class="btn primary" id="closeHistoryBtn">Закрыть</button>
+      </div>`;
+    showPopup(html, [], { disableClose:false });
+    setTimeout(()=> {
+      const exp = document.getElementById('exportCsvBtn'), clr = document.getElementById('clearHistoryBtn'), cl = document.getElementById('closeHistoryBtn');
+      if(exp) exp.addEventListener('click', exportHistoryCSV);
+      if(clr) clr.addEventListener('click', ()=>{ if(confirm('Очистить историю?')){ history=[]; saveHistory(); hidePopup(); openHistory(); } });
+      if(cl) cl.addEventListener('click', hidePopup);
+    }, 50);
+  }
+  function exportHistoryCSV(){ if(!history.length){ alert('Нет данных для экспорта'); return; } const lines = ['timestamp,iso,code']; for(const r of history){ const d=new Date(r.ts); lines.push([r.ts, `"${d.toISOString()}"`, `"${r.code}"`].join(',')); } const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `coffeepass_history_${(new Date()).toISOString().slice(0,10)}.csv`; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url); }
+
+  // click outside to close partners + general vib
+  document.addEventListener('click', (e)=>{
+    if(!e.target.closest('#partnersBtn') && !e.target.closest('#partnersList')) { safe(()=>{ partnersList.classList.remove('open'); partnersList.setAttribute('aria-hidden','true'); partnersBtn.setAttribute('aria-pressed','false'); }); }
+    const target = e.target.closest('button, [role="button"], .buy-btn, .open-code, .partner-item, .partners-btn');
+    if(target) haptic('tap');
+  });
+
+  document.addEventListener('keydown', (e)=>{ if(e.key === 'Escape'){ if(overlay.dataset.noclose === 'true') return; hidePopup(); safe(()=>{ partnersList.classList.remove('open'); }); } });
+
+  // initial render
+  renderByState();
+
+  // expose helpers for debugging
+  window.CoffeePass = { getState: ()=> state, getHistory: ()=> history, reset: ()=> { localStorage.removeItem(STORAGE_KEY); localStorage.removeItem(HISTORY_KEY); state={purchased:false,remaining:0,month:null}; history=[]; renderByState(); } };
+
+  // Telegram init best-effort
+  safe(()=>{ if(window.Telegram && Telegram.WebApp){ Telegram.WebApp.ready(); if(Telegram.WebApp.MainButton) try{ Telegram.WebApp.MainButton.hide(); }catch(e){} } });
+
+})();
+</script>
+</body>
+</html>
